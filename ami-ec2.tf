@@ -1,4 +1,4 @@
-data "aws_ami" "hemant_ami" {
+data "aws_ami" "Devops_ami" {
   most_recent = true
   owners = ["self"]
   filter {
@@ -7,8 +7,13 @@ data "aws_ami" "hemant_ami" {
   }
 }
 
-resource "aws_instance" "hemant" {
-  ami           = "${data.aws_ami.hemant_ami.id}"
+variable "value" {
+  description = "AMI name filter values"
+  type        = list(string)
+}
+
+resource "aws_instance" "Devops_instance" {
+  ami           = "${data.aws_ami.Devops_ami.id}"
   instance_type = var.machinetype
   key_name = "ret"
 

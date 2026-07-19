@@ -1,0 +1,188 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webdeployment
+  namespace: devproject
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      apptype: web
+      env: dev
+  template:
+    metadata:
+      name: webtemp
+      labels:
+        apptype: web
+        env: dev
+    spec:
+      containers:
+      - image: sudarshanlnx/farmfresh:v1
+        name: webcon
+        imagePullPolicy: Always
+        ports:
+        - name: apache
+          containerPort: 80
+          protocol: TCP
+        resources:
+          requests:
+            memory: "200Mi"
+            cpu: "200m"
+          limits:
+            memory: "300Mi"
+            cpu: "400m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: websvc
+  namespace: devproject
+spec:
+  selector:
+    apptype: web
+    env: dev
+  ports:
+  - name: apache
+    port: 80
+    targetPort: 80
+    protocol: TCP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bananadeployment
+  namespace: devproject
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      apptype: banana
+      env: dev
+  template:
+    metadata:
+      name: bananatemp
+      labels:
+        apptype: banana
+        env: dev
+    spec:
+      containers:
+      - image: hashicorp/http-echo
+        name: bananacon
+        imagePullPolicy: Always
+        args:
+        - "-text=banana"
+        ports:
+        - name: apache
+          containerPort: 5678
+          protocol: TCP
+        resources:
+          requests:
+            memory: "200Mi"
+            cpu: "200m"
+          limits:
+            memory: "300Mi"
+            cpu: "400m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bananasvc
+  namespace: devproject
+spec:
+  selector:
+    apptype: banana
+    env: dev
+  ports:
+  - name: apache
+    port: 80
+    targetPort: 5678
+    protocol: TCP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appledeployment
+  namespace: devproject
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      apptype: apple
+      env: dev
+  template:
+    metadata:
+      name: appletemp
+      labels:
+        apptype: apple
+        env: dev
+    spec:
+      containers:
+      - image: hashicorp/http-echo
+        name: applecon
+        imagePullPolicy: Always
+        args:
+        - "-text=apple"
+        ports:
+        - name: apache
+          containerPort: 5678
+          protocol: TCP
+        resources:
+          requests:
+            memory: "200Mi"
+            cpu: "200m"
+          limits:
+            memory: "300Mi"
+            cpu: "400m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: applesvc
+  namespace: devproject
+spec:
+  selector:
+    apptype: apple
+    env: dev
+  ports:
+  - name: apache
+    port: 80
+    targetPort: 5678
+    protocol: TCP
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webingress
+  namespace: devproject
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: www.futuredevops.online
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: websvc
+            port:
+              number: 80
+
+      - path: /banana
+        pathType: Prefix
+        backend:
+          service:
+            name: bananasvc
+            port:
+              number: 80
+
+      - path: /apple
+        pathType: Prefix
+        backend:
+          service:
+            name: applesvc
+            port:
+              number: 80

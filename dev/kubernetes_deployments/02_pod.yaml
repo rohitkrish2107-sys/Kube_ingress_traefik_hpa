@@ -6,7 +6,7 @@ metadata:
 spec:
   containers:
   - name: testcon
-    image: sudarshanlnx/farmfresh
+    image: sudarshanlnx/farmfresh:v1
     imagePullPolicy: Always
     ports:
     - containerPort: 80
@@ -19,3 +19,4 @@ spec:
       limits:
          memory: "400Mi"
          cpu: "400m"
+  restartPolicy: Always       
